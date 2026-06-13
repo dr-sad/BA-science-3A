@@ -1,8 +1,8 @@
 "use client";
 
 import type { PageData } from "@/data/pages";
-import { getImageAsset } from "@/data/assets/images";
 import { PageContentRenderer } from "@/components/spread/PageContentRenderer";
+import { getImageAsset } from "@/data/assets/images";
 
 interface SinglePageViewProps {
   page: PageData;
@@ -23,7 +23,7 @@ export function SinglePageView({ page }: SinglePageViewProps) {
       <img
         src={asset.path}
         alt="Beast Academy Science cover"
-        className="h-full w-full object-contain"
+        className="h-auto w-full object-contain"
         draggable={false}
       />
     );
@@ -31,9 +31,12 @@ export function SinglePageView({ page }: SinglePageViewProps) {
 
   if (page.blocks?.length) {
     return (
-      <div className="h-full w-full overflow-hidden">
-        <PageContentRenderer blocks={page.blocks} spreadId={page.id} />
-      </div>
+      <PageContentRenderer
+        blocks={page.blocks}
+        spreadId={page.id}
+        layout={page.layout}
+        section={page.section}
+      />
     );
   }
 

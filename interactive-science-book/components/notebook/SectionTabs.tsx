@@ -32,6 +32,7 @@ const ROW_ALIGN = ["items-start", "items-center", "items-end"] as const;
 
 interface SectionTabsProps {
   activeSection?: SectionId;
+  variant?: "desktop" | "mobile";
 }
 
 type TabSide = "left" | "right";
@@ -40,25 +41,35 @@ function SectionTab({
   section,
   side,
   isActive,
+  horizontal = false,
 }: {
   section: (typeof SECTIONS)[number];
   side: TabSide;
   isActive: boolean;
+  horizontal?: boolean;
 }) {
   const firstPage = getFirstPageForSection(section.id);
   const href = firstPage ? `/page/${firstPage.id}` : undefined;
 
-  const tabClasses = [
-    "flex min-h-11 min-w-[2.75rem] shrink-0 items-center justify-center px-2 py-3 text-xs font-semibold tracking-wide text-white shadow-md transition",
-    side === "left" ? "rounded-l-md" : "rounded-r-md",
-    section.enabled ? "cursor-pointer hover:brightness-110" : "cursor-not-allowed opacity-60",
-    isActive ? "ring-2 ring-white/80 ring-offset-1" : "",
-  ].join(" ");
+  const tabClasses = horizontal
+    ? [
+        "flex flex-1 items-center justify-center px-3 py-3 text-sm font-semibold tracking-wide text-white transition",
+        section.enabled ? "cursor-pointer hover:brightness-110" : "cursor-not-allowed opacity-60",
+        isActive ? "ring-2 ring-inset ring-white/80" : "",
+      ].join(" ")
+    : [
+        "flex min-h-11 min-w-[2.75rem] shrink-0 items-center justify-center px-2 py-3 text-xs font-semibold tracking-wide text-white shadow-md transition",
+        side === "left" ? "rounded-l-md" : "rounded-r-md",
+        section.enabled ? "cursor-pointer hover:brightness-110" : "cursor-not-allowed opacity-60",
+        isActive ? "ring-2 ring-white/80 ring-offset-1" : "",
+      ].join(" ");
 
-  const labelStyle: CSSProperties = {
-    writingMode: "vertical-rl",
-    ...(side === "left" ? { transform: "rotate(180deg)" } : {}),
-  };
+  const labelStyle: CSSProperties = horizontal
+    ? {}
+    : {
+        writingMode: "vertical-rl",
+        ...(side === "left" ? { transform: "rotate(180deg)" } : {}),
+      };
 
   const tabStyle = { backgroundColor: section.color };
 
@@ -132,6 +143,25 @@ function TabColumn({
   );
 }
 
+function MobileBottomBar({ activeSection }: { activeSection?: SectionId }) {
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-50 flex border-t border-black/10 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
+      aria-label="Book sections"
+    >
+      {SECTIONS.map((section) => (
+        <SectionTab
+          key={section.id}
+          section={section}
+          side="right"
+          isActive={activeSection === section.id}
+          horizontal
+        />
+      ))}
+    </nav>
+  );
+}
+
 function getTabSlots(activeSection?: SectionId): {
   left: (SectionId | null)[];
   right: (SectionId | null)[];
@@ -160,7 +190,14 @@ function getTabSlots(activeSection?: SectionId): {
   }
 }
 
-export function SectionTabs({ activeSection }: SectionTabsProps) {
+export function SectionTabs({
+  activeSection,
+  variant = "desktop",
+}: SectionTabsProps) {
+  if (variant === "mobile") {
+    return <MobileBottomBar activeSection={activeSection} />;
+  }
+
   const { left: leftSlots, right: rightSlots } = getTabSlots(activeSection);
 
   return (

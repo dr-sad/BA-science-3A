@@ -4,7 +4,7 @@ import { weatherPage00 } from "./weather-page00";
 import { survivalPage00 } from "./survival-page00";
 import type { PageData, SectionId } from "./types";
 
-export type { PageData, SectionId } from "./types";
+export type { PageData, PageLayout, SectionId } from "./types";
 export { PAGE_WIDTH, PAGE_HEIGHT, PAGE_ASPECT_RATIO } from "./constants";
 
 const pages: PageData[] = [coverPage, motionPage00, weatherPage00, survivalPage00];

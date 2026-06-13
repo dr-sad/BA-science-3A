@@ -119,8 +119,65 @@ body {
   }
 }
 
-.canopy-tutorial-arrow {
-  animation: canopy-tutorial-arrow-pulse 0.9s ease-in-out infinite alternate;
+/* Mobile notebook: readable stacked layout for /page/* routes */
+.notebook-mobile-panel {
+  font-family: var(--font-body), system-ui, serif;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
+.notebook-mobile-panel--unit {
+  color: #ffffff;
+}
+
+.notebook-mobile-panel--unit .font-body {
+  color: #ffffff;
+}
+
+.notebook-mobile-panel div[style*="font-size:3rem"] {
+  font-size: 2rem !important;
+  line-height: 1.1 !important;
+}
+
+.notebook-mobile-panel div[style*="font-size:1.5rem"] {
+  font-size: 1.25rem !important;
+  line-height: 1.1 !important;
+}
+
+.notebook-mobile-panel div[style*="font-size:1rem"] {
+  font-size: 1rem !important;
+  line-height: 1.2 !important;
+}
+
+.notebook-mobile-panel div[style*="font-size:12px"],
+.notebook-mobile-panel div[style*="font-size: 12px"] {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+.notebook-mobile-panel div[style*="font-size:14px"],
+.notebook-mobile-panel div[style*="font-size: 14px"] {
+  font-size: 1rem !important;
+  line-height: 1.375 !important;
+}
+
+.notebook-mobile-panel .text-xs {
+  font-size: 0.875rem !important;
+}
+
+.notebook-mobile-panel .text-sm {
+  font-size: 1rem !important;
+}
+
+.notebook-mobile-panel .text-base {
+  font-size: 1.0625rem !important;
+}
+
+.notebook-mobile-panel hr {
+  margin: 0.25rem 0;
+}
+
+.notebook-mobile-panel p {
+  margin: 0;
+}
 

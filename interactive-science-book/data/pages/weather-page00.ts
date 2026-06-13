@@ -15,6 +15,7 @@ const RIGHT_TEXT = "#62497f";
 export const weatherPage00: PageData = {
   id: "weather-page00",
   section: "weather",
+  layout: "split-intro",
   blocks: [
     {
       id: "left-panel-bg",

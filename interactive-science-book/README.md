@@ -31,6 +31,25 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Live site:** [interactive-science-book.vercel.app](https://interactive-science-book.vercel.app)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This repo lives at the GitHub root, but the Next.js app is in `interactive-science-book/`. When connecting [dr-sad/BA-science-3A](https://github.com/dr-sad/BA-science-3A) in the Vercel dashboard, set **Root Directory** to `interactive-science-book`.
+
+### Environment variables (required for AI answer checking)
+
+Copy [`.env.example`](.env.example) to `.env.local` for local dev. In Vercel → Project → Settings → Environment Variables, add:
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `GEMINI_API_KEY` | Yes | Google Gemini API key ([get one here](https://aistudio.google.com/apikey)) |
+| `GEMINI_PRIMARY_MODEL` | No | Default: `gemini-3.5-flash` |
+| `GEMINI_FALLBACK_MODEL` | No | Default: `gemini-3.1-flash-lite` |
+
+The `/api/check-answer` route uses Gemini server-side only — the API key is never sent to the browser.
+
+### Deploy from your machine
+
+```bash
+cd interactive-science-book
+npx vercel --prod
+```

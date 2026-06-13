@@ -13,6 +13,7 @@ const TOC_HEADER_TOP = 20;
 export const motionPage00: PageData = {
   id: "motion-page00",
   section: "motion",
+  layout: "split-intro",
   blocks: [
     {
       id: "left-panel-bg",

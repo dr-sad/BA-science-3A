@@ -10,11 +10,12 @@ const HEADER_DIVIDER_TOP = 17;
 /** Shared row for the Chapters/Activity table headers. */
 const TOC_HEADER_TOP = 20;
 /** Green text on the right column. */
-const RIGHT_TEXT = "#36ae71";
+const RIGHT_TEXT = "#007e6c";
 
 export const survivalPage00: PageData = {
   id: "survival-page00",
   section: "survival",
+  layout: "split-intro",
   blocks: [
     {
       id: "left-panel-bg",

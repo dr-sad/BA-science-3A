@@ -3,7 +3,9 @@
 import type { CSSProperties } from "react";
 import type { ContentBlock, FibValidationRule } from "@/data/spreads";
 import { PARAGRAPH_COLOR_HEX } from "@/data/spreads";
+import type { PageLayout, SectionId } from "@/data/pages";
 import { getImageAsset } from "@/data/assets/images";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { MultipleChoiceQuestion } from "./MultipleChoiceQuestion";
 import { FillInBlankQuestion } from "./FillInBlankQuestion";
 import { DiscussionQuestion } from "./DiscussionQuestion";
@@ -12,6 +14,35 @@ import { CanopyGame } from "./games/CanopyGame";
 import { CanopyGameStartButton } from "./games/CanopyGameStartButton";
 import { CanopyMonsterStartButton } from "./games/CanopyMonsterStartButton";
 import { CanopyTutorialStartButton } from "./games/CanopyTutorialStartButton";
+
+const SECTION_UNIT_BG: Record<SectionId, string> = {
+  motion: "#4a8ecc",
+  weather: "#9474b4",
+  survival: "#36ae71",
+};
+
+function isBackgroundBlock(block: ContentBlock): boolean {
+  return (
+    block.type === "raw" &&
+    Boolean(block.id?.includes("panel-bg") || block.id?.endsWith("-bg"))
+  );
+}
+
+function getBlockColumn(block: ContentBlock): "left" | "right" | null {
+  if (block.id?.startsWith("left-")) return "left";
+  if (block.id?.startsWith("right-")) return "right";
+  return null;
+}
+
+function sortBlocksByTop(blocks: ContentBlock[]): ContentBlock[] {
+  return [...blocks].sort(
+    (a, b) => (a.position?.top ?? 0) - (b.position?.top ?? 0),
+  );
+}
+
+function blockNeedsInteraction(block: ContentBlock): boolean {
+  return block.type === "question" || block.type === "info-box";
+}
 
 /**
  * Escapes HTML and converts **bold** and *italic* to <strong> and <em>.
@@ -30,9 +61,122 @@ function parseParagraphMarkup(text: string): string {
 interface PageContentRendererProps {
   blocks: ContentBlock[];
   spreadId?: string;
+  layout?: PageLayout;
+  section?: SectionId;
 }
 
-export function PageContentRenderer({ blocks, spreadId }: PageContentRendererProps) {
+function MobileStackedBlock({
+  block,
+  spreadId,
+}: {
+  block: ContentBlock;
+  spreadId?: string;
+}) {
+  return (
+    <div className={blockNeedsInteraction(block) ? "pointer-events-auto" : undefined}>
+      <Block block={block} spreadId={spreadId} />
+    </div>
+  );
+}
+
+function MobileSplitIntroContent({
+  blocks,
+  section,
+  spreadId,
+}: {
+  blocks: ContentBlock[];
+  section: SectionId;
+  spreadId?: string;
+}) {
+  const contentBlocks = blocks.filter((block) => !isBackgroundBlock(block));
+  const leftBlocks = sortBlocksByTop(
+    contentBlocks.filter((block) => getBlockColumn(block) === "left"),
+  );
+  const rightBlocks = sortBlocksByTop(
+    contentBlocks.filter((block) => getBlockColumn(block) === "right"),
+  );
+
+  return (
+    <div className="flex flex-col text-left">
+      <section
+        className="notebook-mobile-panel notebook-mobile-panel--unit flex flex-col gap-4 px-6 py-8"
+        style={{ backgroundColor: SECTION_UNIT_BG[section] }}
+      >
+        {leftBlocks.map((block, i) => (
+          <MobileStackedBlock
+            key={block.id ?? `left-${i}`}
+            block={block}
+            spreadId={spreadId}
+          />
+        ))}
+      </section>
+      <section className="notebook-mobile-panel notebook-mobile-panel--chapter flex flex-col gap-4 bg-white px-6 py-8">
+        {rightBlocks.map((block, i) => (
+          <MobileStackedBlock
+            key={block.id ?? `right-${i}`}
+            block={block}
+            spreadId={spreadId}
+          />
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function MobileDefaultStackedContent({
+  blocks,
+  spreadId,
+}: {
+  blocks: ContentBlock[];
+  spreadId?: string;
+}) {
+  const flowBlocks = blocks.filter((block) => !block.position);
+  const overlayBlocks = sortBlocksByTop(
+    blocks.filter((block) => block.position && !isBackgroundBlock(block)),
+  );
+
+  return (
+    <div className="notebook-mobile-panel flex flex-col gap-4 px-4 py-6 text-left text-[#333]">
+      {flowBlocks.map((block, i) => (
+        <MobileStackedBlock
+          key={block.id ?? `flow-${i}`}
+          block={block}
+          spreadId={spreadId}
+        />
+      ))}
+      {overlayBlocks.map((block, i) => (
+        <MobileStackedBlock
+          key={block.id ?? `stack-${i}`}
+          block={block}
+          spreadId={spreadId}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function PageContentRenderer({
+  blocks,
+  spreadId,
+  layout,
+  section,
+}: PageContentRendererProps) {
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    if (layout === "split-intro" && section) {
+      return (
+        <MobileSplitIntroContent
+          blocks={blocks}
+          section={section}
+          spreadId={spreadId}
+        />
+      );
+    }
+
+    return <MobileDefaultStackedContent blocks={blocks} spreadId={spreadId} />;
+  }
+
   const flowBlocks = blocks.filter((block) => !block.position);
   const overlayBlocks = blocks.filter((block) => block.position);
 

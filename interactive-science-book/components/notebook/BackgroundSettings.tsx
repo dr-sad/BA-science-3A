@@ -26,7 +26,11 @@ function GearIcon() {
   );
 }
 
-export function BackgroundSettings() {
+interface BackgroundSettingsProps {
+  variant?: "desktop" | "mobile";
+}
+
+export function BackgroundSettings({ variant = "desktop" }: BackgroundSettingsProps) {
   const { backgroundId, setBackgroundId } = useNotebookBackground();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -58,8 +62,18 @@ export function BackgroundSettings() {
     };
   }, [open]);
 
+  const wrapperClass =
+    variant === "mobile"
+      ? "absolute right-3 top-3 z-50"
+      : "absolute bottom-[6%] right-0 z-50 translate-x-full pl-1";
+
+  const panelClass =
+    variant === "mobile"
+      ? "absolute right-0 top-full mt-2 w-56 rounded-lg border border-black/10 bg-white p-3 shadow-lg"
+      : "absolute bottom-0 right-full mr-2 w-56 rounded-lg border border-black/10 bg-white p-3 shadow-lg";
+
   return (
-    <div className="absolute bottom-[6%] right-0 z-50 translate-x-full pl-1">
+    <div className={wrapperClass}>
       <button
         ref={buttonRef}
         type="button"
@@ -77,7 +91,7 @@ export function BackgroundSettings() {
           ref={panelRef}
           role="dialog"
           aria-label="Choose background color"
-          className="absolute bottom-0 right-full mr-2 w-56 rounded-lg border border-black/10 bg-white p-3 shadow-lg"
+          className={panelClass}
         >
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
             Background
